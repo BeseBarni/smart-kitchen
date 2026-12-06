@@ -26,7 +26,9 @@ export async function listWithStats(
   const conditions = [eq(merchants.userId, userId)];
   if (query.q) conditions.push(ilike(merchants.name, `%${query.q}%`));
   const receiptCount = sql<number>`count(${receipts.id})::int`.as("receipt_count");
-  const lastPurchasedAt = sql<Date | null>`max(${receipts.purchasedAt})`.as("last_purchased_at");
+  const lastPurchasedAt = sql<Date | null>`max(${receipts.purchasedAt})`
+    .mapWith((value: string | Date | null) => (value === null ? null : new Date(value)))
+    .as("last_purchased_at");
   const rows = await db.select({
     id: merchants.id,
     userId: merchants.userId,
